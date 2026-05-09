@@ -64,9 +64,6 @@ parking_sessions    1 ──── 1  payments
 
 ![Comic-Con Parking ER Diagram](./er-diagram.png)
 
-> **Note:** Save your exported image from Eraser.io as `er-diagram.png` in this folder to display it above.
----
-
 ## ❓ Design Decisions — Q&A
 
 | Question | Answer |
