@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comic-Con Parking System — ER Diagram</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family:'Inter',sans-serif;
+    background:#0a0a12;
+    color:#e2e8f0;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  /* ── header ── */
+  .header {
+    text-align:center;
+    padding:40px 20px 20px;
+    background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+    border-bottom:1px solid rgba(139,92,246,.3);
+  }
+  .header h1 {
+    font-size:2.2rem;
+    font-weight:800;
+    background:linear-gradient(90deg,#a78bfa,#f472b6,#facc15);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+  .header p { color:#94a3b8; margin-top:6px; font-size:.95rem; }
+
+  /* ── legend ── */
+  .legend {
+    display:flex; flex-wrap:wrap; justify-content:center; gap:18px;
+    padding:16px 20px;
+    background:rgba(15,15,30,.85);
+    border-bottom:1px solid rgba(139,92,246,.15);
+  }
+  .legend-item { display:flex; align-items:center; gap:6px; font-size:.82rem; color:#94a3b8; }
+  .legend-dot { width:12px; height:12px; border-radius:3px; }
+
+  /* ── canvas area ── */
+  .canvas-wrap {
+    position:relative;
+    width:100%;
+    overflow:auto;
+    padding:30px;
+    min-height:calc(100vh - 160px);
+  }
+  .canvas {
+    position:relative;
+    width:1340px;
+    height:960px;
+    margin:0 auto;
+  }
+
+  /* ── SVG lines ── */
+  .canvas svg {
+    position:absolute; top:0; left:0;
+    width:100%; height:100%;
+    pointer-events:none;
+    z-index:0;
+  }
+  .canvas svg line {
+    stroke:#6366f1;
+    stroke-width:2;
+    stroke-dasharray:6 4;
+    opacity:.45;
+    transition:opacity .3s;
+  }
+  .canvas svg line.highlight { opacity:1; stroke-width:2.5; stroke:#a78bfa; stroke-dasharray:none; }
+  .canvas svg text { fill:#94a3b8; font-size:11px; font-family:'Inter',sans-serif; }
+
+  /* ── entity card ── */
+  .entity {
+    position:absolute;
+    width:240px;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 4px 24px rgba(0,0,0,.5);
+    z-index:1;
+    transition:transform .2s, box-shadow .2s;
+    cursor:default;
+  }
+  .entity:hover { transform:translateY(-4px); box-shadow:0 8px 36px rgba(99,102,241,.35); }
+  .entity-head {
+    padding:12px 16px;
+    font-weight:700;
+    font-size:.88rem;
+    letter-spacing:.3px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .entity-head .icon { font-size:1.1rem; }
+  .entity-body { padding:6px 0; background:#12121f; }
+  .entity-row {
+    display:flex; align-items:center; gap:6px;
+    padding:4px 16px;
+    font-size:.78rem;
+    color:#cbd5e1;
+    transition:background .15s;
+  }
+  .entity-row:hover { background:rgba(139,92,246,.08); }
+  .badge {
+    font-size:.6rem; font-weight:700;
+    padding:1px 5px; border-radius:3px;
+    text-transform:uppercase;
+    letter-spacing:.4px;
+  }
+  .badge-pk { background:#7c3aed; color:#fff; }
+  .badge-fk { background:#0ea5e9; color:#fff; }
+
+  /* color themes per group */
+  .theme-purple .entity-head { background:linear-gradient(135deg,#7c3aed,#6d28d9); color:#fff; }
+  .theme-pink   .entity-head { background:linear-gradient(135deg,#db2777,#be185d); color:#fff; }
+  .theme-amber  .entity-head { background:linear-gradient(135deg,#d97706,#b45309); color:#fff; }
+  .theme-teal   .entity-head { background:linear-gradient(135deg,#0d9488,#0f766e); color:#fff; }
+  .theme-blue   .entity-head { background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; }
+  .theme-green  .entity-head { background:linear-gradient(135deg,#16a34a,#15803d); color:#fff; }
+
+  /* ── cardinality labels ── */
+  .card-label {
+    position:absolute;
+    font-size:.7rem;
+    font-weight:600;
+    color:#c4b5fd;
+    background:rgba(15,15,30,.9);
+    padding:2px 6px;
+    border-radius:4px;
+    border:1px solid rgba(139,92,246,.25);
+    z-index:2;
+    pointer-events:none;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🎪 Comic-Con India — Parking System ER Diagram</h1>
+  <p>Multi-Zone Event Parking Database Design &nbsp;|&nbsp; 9 Entities &nbsp;|&nbsp; 9 Relationships</p>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#7c3aed"></div>Vehicle Domain</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#0d9488"></div>Facility Domain</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#d97706"></div>Spot Domain</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#2563eb"></div>Session &amp; Ticket</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#16a34a"></div>Payment</div>
+  <div class="legend-item"><span class="badge badge-pk">PK</span> Primary Key</div>
+  <div class="legend-item"><span class="badge badge-fk">FK</span> Foreign Key</div>
+  <div class="legend-item" style="color:#6366f1">- - - Relationship</div>
+</div>
+
+<div class="canvas-wrap">
+<div class="canvas" id="canvas">
+
+  <!-- ═══════ SVG RELATIONSHIP LINES ═══════ -->
+  <svg id="lines" xmlns="http://www.w3.org/2000/svg"></svg>
+
+  <!-- ═══════ ENTITY CARDS ═══════ -->
+
+  <!-- 1. vehicle_categories  (top-left) -->
+  <div class="entity theme-purple" id="e-vc" style="left:40px;top:30px">
+    <div class="entity-head"><span class="icon">🏷️</span> vehicle_categories</div>
+    <div class="entity-body">
+      <div class="entity-row"><span class="badge badge-pk">PK</span> id INT</div>
+      <div class="entity-row">name VARCHAR(50)</div>
+      <div class="entity-row">description VARCHAR(255)</div>
+      <div class="entity-row">created_at DATETIME</div>
+      <div class="entity-row">updated_at DATETIME</div>
+    </div>
+  </div>
+
+  <!-- 2. vehicles (below vehicle_categories) -->
+  <div class="entity theme-purple" id="e-v" style="left:40px;top:280px">
+    <div class="entity-head"><span class="icon">🚗</span> vehicles</div>
+    <div class="entity-body">
+      <div class="entity-row"><span class="badge badge-pk">PK</span> id INT</div>
+      <div class="entity-row">license_plate VARCHAR(20)</div>
+      <div class="entity-row"><span class="badge badge-fk">FK</span> vehicle_category_id</div>
+      <div class="entity-row">owner_name VARCHAR(100)</div>
+      <div class="entity-row">contact_number VARCHAR(15)</div>
+      <div class="entity-row">created_at DATETIME</div>
+      <div class="entity-row">updated_at DATETIME</div>
+    </div>
+  </div>
+
+  <!-- 3. parking_spot_categories (top-right) -->
+  <div class="entity theme-pink" id="e-psc" style="left:540px;top:30px">
+    <div class="entity-head"><span class="icon">🎟️</span> parking_spot_categories</div>
+    <div class="entity-body">
+      <div class="entity-row"><span class="badge badge-pk">PK</span> id INT</div>
+      <div class="entity-row">name VARCHAR(50)</div>
+      <div class="entity-row">description VARCHAR(255)</div>
+      <div class="entity-row">is_reserved BOOLEAN</div>
+      <div class="entity-row">created_at DATETIME</div>
+      <div class="entity-row">updated_at DATETIME</div>
+    </div>
+  </div>
+
+  <!-- 4. parking_zones (far right top) -->
+  <div class="entity theme-teal" id="e-pz" style="left:1060px;top:30px">
+    <div class="entity-head"><span class="icon">🏢</span> parking_zones</div>
+    <div class="entity-body">
+      <div class="entity-row"><span class="badge badge-pk">PK</span> id INT</div>
+      <div class="entity-row">zone_name VARCHAR(50)</div>
+      <div class="entity-row">description VARCHAR(255)</div>
+      <div class="entity-row">created_at DATETIME</div>
+      <div class="entity-row">updated_at DATETIME</div>
+    </div>
+  </div>
+
+  <!-- 5. parking_levels -->
+  <div class="entity theme-teal" id="e-pl" style="left:1060px;top:280px">
+    <div class="entity-head"><span class="icon">🔢</span> parking_levels</div>
+    <div class="entity-body">
+      <div class="entity-row"><span class="badge badge-pk">PK</span> id INT</div>
+      <div class="entity-row"><span class="badge badge-fk">FK</span> parking_zone_id</div>
+      <div class="entity-row">level_name VARCHAR(50)</div>
+      <div class="entity-row">description VARCHAR(255)</div>
+      <div class="entity-row">created_at DATETIME</div>
+      <div class="entity-row">updated_at DATETIME</div>
+    </div>
+  </div>
+
+  <!-- 6. parking_spots (center) -->
+  <div class="entity theme-amber" id="e-ps" style="left:540px;top:300px">
+    <div class="entity-head"><span class="icon">🅿️</span> parking_spots</div>
+    <div class="entity-body">
+      <div class="entity-row"><span class="badge badge-pk">PK</span> id INT</div>
+      <div class="entity-row">spot_number VARCHAR(20)</div>
+      <div class="entity-row"><span class="badge badge-fk">FK</span> parking_level_id</div>
+      <div class="entity-row"><span class="badge badge-fk">FK</span> vehicle_category_id</div>
+      <div class="entity-row"><span class="badge badge-fk">FK</span> spot_category_id</div>
+      <div class="entity-row">is_available BOOLEAN</div>
+      <div class="entity-row">created_at DATETIME</div>
+      <div class="entity-row">updated_at DATETIME</div>
+    </div>
+  </div>
+
+  <!-- 7. parking_sessions (center-bottom) -->
+  <div class="entity theme-blue" id="e-sess" style="left:340px;top:600px">
+    <div class="entity-head"><span class="icon">📋</span> parking_sessions</div>
+    <div class="entity-body">
+      <div class="entity-row"><span class="badge badge-pk">PK</span> id INT</div>
+      <div class="entity-row"><span class="badge badge-fk">FK</span> vehicle_id</div>
+      <div class="entity-row"><span class="badge badge-fk">FK</span> parking_spot_id</div>
+      <div class="entity-row">entry_time DATETIME</div>
+      <div class="entity-row">exit_time DATETIME (nullable)</div>
+      <div class="entity-row">status ENUM</div>
+      <div class="entity-row">created_at DATETIME</div>
+      <div class="entity-row">updated_at DATETIME</div>
+    </div>
+  </div>
+
+  <!-- 8. parking_tickets (bottom-left) -->
+  <div class="entity theme-blue" id="e-pt" style="left:40px;top:780px">
+    <div class="entity-head"><span class="icon">🎫</span> parking_tickets</div>
+    <div class="entity-body">
+      <div class="entity-row"><span class="badge badge-pk">PK</span> id INT</div>
+      <div class="entity-row">ticket_number VARCHAR(30)</div>
+      <div class="entity-row"><span class="badge badge-fk">FK</span> parking_session_id</div>
+      <div class="entity-row">issued_at DATETIME</div>
+      <div class="entity-row">created_at DATETIME</div>
+      <div class="entity-row">updated_at DATETIME</div>
+    </div>
+  </div>
+
+  <!-- 9. payments (bottom-right) -->
+  <div class="entity theme-green" id="e-pay" style="left:700px;top:780px">
+    <div class="entity-head"><span class="icon">💳</span> payments</div>
+    <div class="entity-body">
+      <div class="entity-row"><span class="badge badge-pk">PK</span> id INT</div>
+      <div class="entity-row"><span class="badge badge-fk">FK</span> parking_session_id</div>
+      <div class="entity-row">amount DECIMAL(10,2)</div>
+      <div class="entity-row">payment_method ENUM</div>
+      <div class="entity-row">payment_status ENUM</div>
+      <div class="entity-row">paid_at DATETIME</div>
+      <div class="entity-row">created_at DATETIME</div>
+      <div class="entity-row">updated_at DATETIME</div>
+    </div>
+  </div>
+
+  <!-- ═══════ CARDINALITY LABELS ═══════ -->
+  <div class="card-label" style="left:148px;top:222px">1 : M</div>
+  <div class="card-label" style="left:398px;top:240px">1 : M</div>
+  <div class="card-label" style="left:660px;top:230px">1 : M</div>
+  <div class="card-label" style="left:960px;top:310px">1 : M</div>
+  <div class="card-label" style="left:1070px;top:222px">1 : M</div>
+  <div class="card-label" style="left:198px;top:555px">1 : M</div>
+  <div class="card-label" style="left:530px;top:555px">1 : M</div>
+  <div class="card-label" style="left:218px;top:760px">1 : 1</div>
+  <div class="card-label" style="left:600px;top:760px">1 : 1</div>
+
+</div>
+</div>
+
+<script>
+// Draw relationship lines between entities
+const lines = [
+  // vehicle_categories → vehicles (bottom-center → top-center)
+  { from:'e-vc', fromSide:'bottom', to:'e-v', toSide:'top' },
+  // vehicle_categories → parking_spots (right → left via vehicle_category_id)
+  { from:'e-vc', fromSide:'right', to:'e-ps', toSide:'left', offsetFromY:30, offsetToY:-20 },
+  // parking_spot_categories → parking_spots (bottom → top)
+  { from:'e-psc', fromSide:'bottom', to:'e-ps', toSide:'top' },
+  // parking_zones → parking_levels (bottom → top)
+  { from:'e-pz', fromSide:'bottom', to:'e-pl', toSide:'top' },
+  // parking_levels → parking_spots (left → right)
+  { from:'e-pl', fromSide:'left', to:'e-ps', toSide:'right', offsetFromY:20, offsetToY:-10 },
+  // vehicles → parking_sessions (bottom → top-left)
+  { from:'e-v', fromSide:'bottom', to:'e-sess', toSide:'top', offsetToX:-40 },
+  // parking_spots → parking_sessions (bottom → top-right)
+  { from:'e-ps', fromSide:'bottom', to:'e-sess', toSide:'top', offsetToX:40 },
+  // parking_sessions → parking_tickets (left → right)
+  { from:'e-sess', fromSide:'left', to:'e-pt', toSide:'right', offsetFromY:40 },
+  // parking_sessions → payments (right → left)
+  { from:'e-sess', fromSide:'right', to:'e-pay', toSide:'left', offsetFromY:40 },
+];
+
+const svg = document.getElementById('lines');
+
+function getAnchor(el, side, offsetX = 0, offsetY = 0) {
+  const r = el.getBoundingClientRect();
+  const p = el.parentElement.getBoundingClientRect();
+  const x = el.offsetLeft, y = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight;
+  switch(side) {
+    case 'top':    return { x: x + w/2 + offsetX, y: y + offsetY };
+    case 'bottom': return { x: x + w/2 + offsetX, y: y + h + offsetY };
+    case 'left':   return { x: x + offsetX,       y: y + h/2 + offsetY };
+    case 'right':  return { x: x + w + offsetX,   y: y + h/2 + offsetY };
+  }
+}
+
+lines.forEach(l => {
+  const fromEl = document.getElementById(l.from);
+  const toEl   = document.getElementById(l.to);
+  const a = getAnchor(fromEl, l.fromSide, l.offsetFromX||0, l.offsetFromY||0);
+  const b = getAnchor(toEl,   l.toSide,   l.offsetToX||0,   l.offsetToY||0);
+  const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+  line.setAttribute('x1', a.x);
+  line.setAttribute('y1', a.y);
+  line.setAttribute('x2', b.x);
+  line.setAttribute('y2', b.y);
+  line.dataset.from = l.from;
+  line.dataset.to   = l.to;
+  svg.appendChild(line);
+});
+
+// Highlight connected lines on hover
+document.querySelectorAll('.entity').forEach(entity => {
+  entity.addEventListener('mouseenter', () => {
+    svg.querySelectorAll('line').forEach(line => {
+      if (line.dataset.from === entity.id || line.dataset.to === entity.id) {
+        line.classList.add('highlight');
+      }
+    });
+  });
+  entity.addEventListener('mouseleave', () => {
+    svg.querySelectorAll('line').forEach(line => line.classList.remove('highlight'));
+  });
+});
+</script>
+</body>
+</html>
